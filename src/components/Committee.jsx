@@ -280,9 +280,23 @@ export default function Committee() {
                   <span className="meta-icon">✉️</span>
                   <div className="meta-content">
                     <span className="meta-label">Contact</span>
-                    <a href={`mailto:${activeMember.email || 'oubelgiansociety@gmail.com'}`} className="meta-val meta-link">
-                      {activeMember.email || 'oubelgiansociety@gmail.com'}
-                    </a>
+                    <div className="meta-contact-row">
+                      <a href={`mailto:${activeMember.email || 'oubelgiansociety@gmail.com'}`} className="meta-val meta-link">
+                        {activeMember.email || 'oubelgiansociety@gmail.com'}
+                      </a>
+                      {activeMember.website && (
+                        <a
+                          href={activeMember.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="spotlight-personal-link"
+                          title={activeMember.website}
+                          aria-label={`${activeMember.name}'s personal website`}
+                        >
+                          🔗
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

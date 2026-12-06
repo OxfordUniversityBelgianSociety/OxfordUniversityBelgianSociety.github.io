@@ -199,7 +199,7 @@ export const SOCIETY_DATA = {
     },
     {
       id: "c-loic",
-      name: "Loic Dewitte",
+      name: "Loïc Dewitte",
       role: "Committee Member",
       college: "Reuben College",
       degree: "DPhil Engineering",
@@ -219,7 +219,8 @@ export const SOCIETY_DATA = {
       role: "Committee Member",
       college: "Jesus College",
       degree: "DPhil Machine Learning",
-      email: "oubelgiansociety@gmail.com"
+      email: "oubelgiansociety@gmail.com",
+      website: "https://christophemuller.github.io/"
     }
   ]
 };
