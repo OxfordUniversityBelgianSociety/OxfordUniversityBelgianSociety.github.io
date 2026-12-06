@@ -13,7 +13,7 @@ export default function Committee() {
 
   // 3 x 2 grid — the top-right pocket (col 2, row 0) has been eaten.
   const pockets = [
-    { id: 'c-anna',       col: 0, row: 0, label: 'Anna',       initials: 'AD', role: 'Co-President' },
+    { id: 'c-anna',       col: 0, row: 0, label: 'Anna',       initials: 'ADV', role: 'Co-President' },
     { id: 'c-miranda',    col: 1, row: 0, label: 'Miranda',    initials: 'MF', role: 'Co-President' },
     { id: 'c-loic',       col: 0, row: 1, label: 'Loïc',       initials: 'LD', role: 'Committee' },
     { id: 'c-lauren',     col: 1, row: 1, label: 'Lauren',     initials: 'LD', role: 'Committee' },
