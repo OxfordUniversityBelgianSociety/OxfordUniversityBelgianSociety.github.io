@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SOCIETY_DATA } from '../data/societyData';
 import { generateAndDownloadIcs, getGoogleCalendarUrl } from '../utils/calendar';
 
@@ -337,6 +337,11 @@ function FriesSketch() {
 
 export default function TermCard() {
   const { termCard, society } = SOCIETY_DATA;
+  const [expandedEvents, setExpandedEvents] = useState({});
+
+  const toggleEventDetails = (id) => {
+    setExpandedEvents((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <section id="term-card" className="term-card-section">
@@ -382,52 +387,118 @@ export default function TermCard() {
                 </div>
 
                 <div className="termcard-events-list">
-                  {termCard.events.map((evt) => (
-                    <div key={evt.id} className="termcard-event-row">
-                      <time className="termcard-event-date" dateTime={evt.date}>
-                        {eventDateFormat.formatToParts(new Date(`${evt.date}T12:00:00Z`)).map(({ type, value }) => (
-                          type === 'day' || type === 'month' ? <span key={type} className={`termcard-date-${type}`}>{value}</span> : null
-                        ))}
-                      </time>
-                      <div className="termcard-event-info">
-                        <h4>{evt.title}</h4>
-                        {evt.desc && <p>{evt.desc}</p>}
-                        {(evt.ticketUrl || evt.start) && (
-                          <div className="termcard-event-actions">
-                            {evt.ticketUrl && (
-                              <a
-                                className="btn btn-gold"
-                                href={evt.ticketUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`Buy tickets for ${evt.title}`}
+                  {termCard.events.map((evt) => {
+                    const hasExtraDetails = Boolean(evt.schedule || evt.intro || evt.alumniNote);
+                    const isExpanded = Boolean(expandedEvents[evt.id]);
+                    const actionUrl = evt.rsvpUrl || evt.ticketUrl;
+                    const actionLabel = evt.rsvpLabel || (evt.ticketUrl ? 'Buy Tickets' : null);
+
+                    return (
+                      <div
+                        key={evt.id}
+                        className={`termcard-event-row ${isExpanded ? 'termcard-event-row--detailed' : ''}`}
+                      >
+                        <time className="termcard-event-date" dateTime={evt.date}>
+                          {eventDateFormat.formatToParts(new Date(`${evt.date}T12:00:00Z`)).map(({ type, value }) => (
+                            type === 'day' || type === 'month' ? <span key={type} className={`termcard-date-${type}`}>{value}</span> : null
+                          ))}
+                        </time>
+                        <div className="termcard-event-info">
+                          {evt.badge && <span className="termcard-event-badge">{evt.badge}</span>}
+                          <h4>
+                            {hasExtraDetails ? (
+                              <button
+                                type="button"
+                                className="termcard-event-title-btn"
+                                aria-expanded={isExpanded}
+                                aria-controls={`event-details-${evt.id}`}
+                                onClick={() => toggleEventDetails(evt.id)}
                               >
-                                Buy Tickets
-                              </a>
+                                {evt.title}
+                              </button>
+                            ) : (
+                              evt.title
                             )}
-                            {evt.start && (
-                              <details className="termcard-calendar">
-                                <summary
-                                  className="btn btn-outline termcard-calendar-button"
-                                  aria-label={`Add ${evt.title} to calendar`}
+                          </h4>
+                          {evt.desc && !isExpanded && <p>{evt.desc}</p>}
+                          {hasExtraDetails && isExpanded && (
+                            <div id={`event-details-${evt.id}`} className="termcard-event-details">
+                              {evt.intro && <p className="termcard-event-intro">{evt.intro}</p>}
+                              {evt.schedule && (
+                                <ul className="termcard-event-schedule">
+                                  {evt.schedule.map((item, idx) => (
+                                    <li key={idx}>
+                                      <span className="termcard-schedule-time">{item.time}</span>
+                                      <span className="termcard-schedule-detail">{item.detail}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                              {evt.alumniNote && <p className="termcard-event-note">{evt.alumniNote}</p>}
+                            </div>
+                          )}
+                          {(actionUrl || hasExtraDetails || evt.start) && (
+                            <div className="termcard-event-actions">
+                              {actionUrl && actionLabel && (
+                                <a
+                                  className="btn btn-gold"
+                                  href={actionUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`${actionLabel} for ${evt.title}`}
                                 >
-                                  Add to Calendar <span aria-hidden="true">▾</span>
-                                </summary>
-                                <div className="termcard-calendar-options">
-                                  <button type="button" onClick={() => generateAndDownloadIcs(evt)}>
-                                    Download the event
-                                  </button>
-                                  <a href={getGoogleCalendarUrl(evt)} target="_blank" rel="noopener noreferrer">
-                                    Add to Google Calendar
-                                  </a>
-                                </div>
-                              </details>
-                            )}
-                          </div>
-                        )}
+                                  {actionLabel} &rarr;
+                                </a>
+                              )}
+                              {hasExtraDetails && (
+                                <button
+                                  type="button"
+                                  className="btn btn-outline termcard-details-toggle"
+                                  aria-expanded={isExpanded}
+                                  aria-controls={`event-details-${evt.id}`}
+                                  onClick={() => toggleEventDetails(evt.id)}
+                                >
+                                  {isExpanded ? 'Hide Details' : 'More Details'}{' '}
+                                  <span aria-hidden="true">{isExpanded ? '▴' : '▾'}</span>
+                                </button>
+                              )}
+                              {evt.start && (
+                                <details className="termcard-calendar">
+                                  <summary
+                                    className="btn btn-outline termcard-calendar-button"
+                                    aria-label={`Add ${evt.title} to calendar`}
+                                  >
+                                    Add to Calendar <span aria-hidden="true">▾</span>
+                                  </summary>
+                                  <div className="termcard-calendar-options">
+                                    <button type="button" onClick={() => generateAndDownloadIcs(evt)}>
+                                      Download the event
+                                    </button>
+                                    <a href={getGoogleCalendarUrl(evt)} target="_blank" rel="noopener noreferrer">
+                                      Add to Google Calendar
+                                    </a>
+                                  </div>
+                                </details>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {termCard.placeholder && (
+                    <div className="termcard-event-row termcard-placeholder-row">
+                      <div className="termcard-event-date termcard-placeholder-date" aria-hidden="true">
+                        <span className="termcard-placeholder-badge">{termCard.placeholder.badge}</span>
+                        <span className="termcard-date-month">SOON</span>
+                      </div>
+                      <div className="termcard-event-info">
+                        <h4>{termCard.placeholder.title}</h4>
+                        <p>{termCard.placeholder.description}</p>
                       </div>
                     </div>
-                  ))}
+                  )}
                 </div>
 
                 <div className="termcard-poster-footer">

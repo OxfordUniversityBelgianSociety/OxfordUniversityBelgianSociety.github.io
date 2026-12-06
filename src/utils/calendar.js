@@ -7,7 +7,7 @@ export function getGoogleCalendarUrl(event) {
     action: 'TEMPLATE',
     text: `OUBS: ${event.title}`,
     dates: `${formatDate(event.start)}/${formatDate(event.end || event.start)}`,
-    ctz: 'Europe/London',
+    ctz: event.timeZone || 'Europe/London',
     details: event.description,
     location: event.location,
   });
